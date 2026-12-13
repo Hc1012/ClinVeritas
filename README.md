@@ -1,32 +1,32 @@
 # ClinVeritas
 
-ClinVeritas is a work in progress clinical claim grounding dataset and labelling protocol for transcript grounded note verification, focused on Supported / Contradicted / Insufficient decisions.
+**Joseph Chames** · Research in progress · Single-rater dataset and labelling protocol
 
-It is intended to become a benchmark after second rater reliability and held out evaluation, the current public release is single rater and pre-κ.
+A note says that a patient gave consent. The consultation transcript records a discussion but gives no answer. How should a reviewer label that claim?
 
-AI medical scribes are one of the largest current deployment wave of clinical AI. Their documented failure mode is not fluency but *grounding*: notes that assert things the consultation never established. The dangerous cases are rarely wild fabrications, they are plausible clinical specifics filled in where the transcript was silent or hedged. Detecting "this claim cannot be verified from the encounter" is exactly the judgement human reviewers are currently paid to make, and exactly the class frontier models handle worst.
+Under this protocol the answer is **insufficient**. Silence alone cannot establish consent or a refusal. Each example asks whether the transcript supports a note claim, contradicts it or leaves it undecided.
 
-ClinVeritas is the clinical sibling of [RepoVeritas](https://github.com/Hc1012/RepoVeritas) ("FEVER for code"): given a (consultation transcript, note-claim) pair, label it **SUPPORTED**, **CONTRADICTED**, or **INSUFFICIENT**, under a frozen human labelling protocol with binding precedents and a planned inter-rater reliability study.
+I labelled and adjudicated **219 candidate rows across three batches**. In an exploratory prompt comparison on those same rows, the automated rater’s F1 for insufficient evidence fell from **0.708 to 0.386**. An improvement on another scoring rule hid that regression. The [comparison](e1/runs/e1b/E1_E1b_PROMPT_SENSITIVITY_SUMMARY.md) and [run provenance](RUN_PROVENANCE.md) describe the limits of this result.
 
-> **Status: work in progress, single-rater.** 219 candidate rows across three batches have been human labelled and adjudicated under a frozen protocol (guidelines v1 + amendments v1.1–v1.3). An automated-rater prompt-sensitivity study (E1/E1b/E1c) has been run over these rows. **Not yet done and required before this is a benchmark:** a second rater inter rater reliability (κ) study, and Stage 2 model generated note rows. All labels are single rater author adjudicated. Numbers below are reproducible from committed artifacts; none should be quoted as a final benchmark result.
+**What remains open** — A second rater needs to assess agreement. A separate evaluation needs held-out, model-generated notes. Until then these are development materials for studying grounding. They have no clinical validation.
 
 ## Reviewer path
 
 For a quick technical review, inspect:
 
 - `README.md` — project overview and status
-- `guidelines/LABELLING_GUIDELINES.md` — frozen labelling protocol
-- `guidelines/WORKED_EXAMPLES.md` — worked examples and precedents
+- [LABELLING_GUIDELINES.md](guidelines/LABELLING_GUIDELINES.md) — frozen labelling protocol
+- [WORKED_EXAMPLES.md](guidelines/WORKED_EXAMPLES.md) — worked examples and precedents
 - `labels/*/*ADJUDICATED*.csv` — current single-rater adjudicated labels
-- `e1/runs/e1/E1_RESULTS_AUTOMATED_RATER_PILOT.md` — automated-rater pilot
-- `e1/runs/e1b/E1_E1b_PROMPT_SENSITIVITY_SUMMARY.md` — prompt-sensitivity finding
-- `RUN_PROVENANCE.md` — AI/provenance caveats
+- [E1_RESULTS_AUTOMATED_RATER_PILOT.md](e1/runs/e1/E1_RESULTS_AUTOMATED_RATER_PILOT.md) — automated-rater pilot
+- [E1_E1b_PROMPT_SENSITIVITY_SUMMARY.md](e1/runs/e1b/E1_E1b_PROMPT_SENSITIVITY_SUMMARY.md) — prompt-sensitivity finding
+- [RUN_PROVENANCE.md](RUN_PROVENANCE.md) — AI/provenance caveats
 
 ---
 
-## Why an abstention class
+## Where missing evidence matters
 
-Three way grounding forces a model to distinguish *"the transcript contradicts this"* from *"the transcript simply never said this."* In [RepoVeritas](https://github.com/Hc1012/RepoVeritas), frontier models nearly solve supported/contradicted while remaining far weaker on insufficient. In the clinical domain, the insufficient class is where the safety-relevant errors live: unverifiable consent attestations, fabricated safety netting advice, clinical specifics supplied from priors rather than from the patient. **Insufficient-F1 is therefore the headline metric of this project**, not overall accuracy.
+The three labels follow the same distinction as [RepoVeritas](https://github.com/Hc1012/RepoVeritas). Here the missing evidence can concern consent, follow-up advice or the strength of a reported symptom. Tracking insufficient-F1 separately makes it easier to spot errors that overall accuracy can conceal.
 
 ## What guideline development surfaced (worked examples, single-rater, pre-κ)
 
@@ -83,7 +83,7 @@ Human-labelled, protocol-governed: of the safety-netting and consent candidate l
 - **E3 (planned)** — dispersion-as-groundedness signal from [order-dispersion-scaling](https://github.com/Hc1012/order-dispersion-scaling); does it detect negation reversals?
 - **E4 (planned)** — error/verifier performance by note section.
 
-> **Run provenance:** the E1/E1b/E1c rater was **OpenAI ChatGPT via its chat interface** (not a pinned-version API run), with blind chunked inputs in sessions separate from gold-label analysis; account-level memory effects cannot be ruled out. These are prompt-sensitivity experiments, not a controlled multi-model benchmark and not κ. Full details, including exactly what these runs may and may not be reported as: [RUN_PROVENANCE.md](RUN_PROVENANCE.md).
+> **Study limits** — The pilot used ChatGPT without a pinned model version. Cross-run contamination cannot be ruled out. These results measure prompt sensitivity. They cannot establish human agreement or generalisation. See the [original record](RUN_PROVENANCE.md).
 
 All E1 numbers are reproducible from the repo root: `python tools/recompute_e1_metrics.py` (add `--by-batch` for per-batch insufficient-F1).
 
