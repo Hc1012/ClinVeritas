@@ -10,6 +10,27 @@ I labelled and adjudicated **219 candidate rows across three batches**. In an ex
 
 **What remains open** — A second rater needs to assess agreement. A separate evaluation needs held-out, model-generated notes. Until then these are development materials for studying grounding. They have no clinical validation.
 
+## Try a blind review
+
+These invented examples are separate from the 219 development rows. Use only the quoted dialogue. Each claim concerns what the speaker recorded or agreed to in this exchange.
+
+> Clinician — We discussed the procedure. Would you like to decide today?  
+> Patient — I want to read the leaflet first. Please call me on Friday.
+
+| Claim | Your task |
+|---|---|
+| The patient requested a Friday call. | Find the exact supporting words. |
+| The patient asked for no telephone contact. | Look for a direct conflict. |
+| The clinician booked a Friday call. | Check who committed to what. |
+
+<details><summary>Reveal the labels and reasoning</summary>
+
+1. **Supported.** The patient explicitly requested the call.
+2. **Contradicted.** The request for a call conflicts with the claim of no contact.
+3. **Insufficient.** Requesting a call does not establish that the clinician booked it. The dialogue also does not establish that the booking failed.
+
+</details>
+
 ## Reviewer path
 
 For a quick technical review, inspect:
